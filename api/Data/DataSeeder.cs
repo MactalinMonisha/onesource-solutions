@@ -59,6 +59,9 @@ public static class DataSeeder
             new() { ProductName = "Scalable DVR Systems", CatId = categories["security"].CateId },
         };
 
+        for (var i = 0; i < products.Count; i++)
+            products[i].ProductCode = (i + 1).ToString("D3");
+
         await db.Products.AddRangeAsync(products);
         await db.SaveChangesAsync();
     }
