@@ -3,184 +3,660 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Limits what this page may load or contact. Add the new address here if the API moves. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob: http://localhost:5055; connect-src 'self' https://onesource-api.onrender.com http://localhost:5055 https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <link rel="icon" type="image/png" href="./logo.png">
     <title>About OneSource Solutions</title>
+    <script src="./analytics.js"></script>
+    <meta name="description" content="OneSource Solutions Limited is a Nairobi-based ICT partner for business hardware, tax-compliant systems, networking and security.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400..700&display=swap">
     <style>
         :root {
-            --ink: #20252b;
-            --muted: #66717b;
             --blue: #83cdf7;
-            --orange: #e85c18;
-            --line: #dce3e8;
-            --paper: #f5f7f8;
-            --white: #fff;
+            --ink: #14202b;
+            --muted: #52606d;
+            --on-dark: #c9d5df;
+            --orange: #f97316;
+            --soft: #f3f6f9;
+            --line: #dfe6ec;
+            --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+            --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+            --side: max(2rem, calc((100% - 1240px) / 2));
         }
 
-        * { box-sizing: border-box; }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         html { scroll-behavior: smooth; }
+
         body {
-            margin: 0;
             color: var(--ink);
-            background: var(--paper);
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            line-height: 1.65;
+            background: white;
+            font-family: 'Figtree', 'Segoe UI', system-ui, sans-serif;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
         }
 
-        a { color: inherit; }
+        h1, h2, h3 { font-family: var(--display); font-weight: 700; text-wrap: balance; }
+        h2 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.05; letter-spacing: -0.03em; }
+        button, input, textarea { font: inherit; color: inherit; }
+        [hidden] { display: none !important; }
+        :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+        .icon {
+            width: 1em;
+            height: 1em;
+            flex-shrink: 0;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.95rem 1.5rem;
+            border: none;
+            border-radius: 999px;
+            background: var(--orange);
+            color: var(--ink);
+            font-weight: 600;
+            line-height: 1.4;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.25s var(--ease), box-shadow 0.25s;
+        }
+
+        .button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -10px rgba(20, 32, 43, 0.6); }
+        .button.white { background: white; }
+        .button.dark { background: var(--ink); color: white; }
+        .button:disabled { background: #e4eaef; color: var(--muted); box-shadow: none; cursor: default; transform: none; }
+
+        /* Header: keep in step with the home page */
         .site-header {
             position: sticky;
             top: 0;
-            z-index: 5;
+            z-index: 100;
+            padding: 0.9rem 0;
             background: var(--blue);
-            box-shadow: 0 5px 20px rgba(20, 33, 43, 0.13);
         }
 
-        .header-inner {
-            width: min(1160px, calc(100% - 40px));
-            min-height: 76px;
-            margin: auto;
+        nav {
+            max-width: 1304px;
+            margin: 0 auto;
+            padding: 0 2rem;
             display: flex;
-            align-items: center;
             justify-content: space-between;
-            gap: 24px;
+            align-items: center;
+            gap: 1.5rem;
         }
 
-        .brand {
+        .logo-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
-            font-size: 1.1rem;
-            font-weight: 800;
+            gap: 0.7rem;
+        }
+
+        .logo-icon {
+            width: 42px;
+            height: 42px;
+            padding: 3px;
+            flex-shrink: 0;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .logo {
+            font-family: var(--display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            white-space: nowrap;
+        }
+
+        nav ul {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            gap: 0.25rem;
+        }
+
+        .dropdown-button {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.55rem 1rem;
+            border: none;
+            border-radius: 999px;
+            background: transparent;
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.5;
             text-decoration: none;
+            cursor: pointer;
+            transition: background 0.2s;
         }
 
-        .brand img { width: 42px; height: 42px; object-fit: contain; }
-        .header-links { display: flex; gap: 24px; font-weight: 600; text-decoration: none; }
-        .header-links a { text-decoration: none; }
-        .header-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
-
-        .about-banner { padding: 56px 20px; background: var(--blue); }
-        .about-banner-inner { width: min(1080px, 100%); margin: 0 auto; }
-        .about-banner span { color: #23536e; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; }
-        .about-banner h1 { max-width: 760px; margin: 8px 0 0; font-size: clamp(2rem, 5vw, 3.5rem); line-height: 1.1; }
-        .content { width: min(960px, calc(100% - 40px)); margin: 0 auto; padding: 72px 0 88px; }
-        .eyebrow { color: var(--orange); font-size: 0.8rem; font-weight: 800; text-transform: uppercase; }
-        .content h2 { margin: 8px 0 20px; font-size: clamp(1.8rem, 4vw, 2.7rem); line-height: 1.15; }
-        .description { white-space: pre-line; color: #48535c; font-size: 1.08rem; }
-        .uploaded-gallery-section { margin-top: 44px; }
-        .uploaded-gallery-section h3 { margin: 0 0 16px; font-size: 1.35rem; }
-        .uploaded-gallery {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-            gap: 14px;
-        }
-        .uploaded-gallery figure { margin: 0; aspect-ratio: 4 / 3; overflow: hidden; background: #e2e8ec; }
-        .uploaded-gallery img { width: 100%; height: 100%; object-fit: cover; }
-        .admin-panel {
-            margin-top: 48px;
-            padding: 24px;
-            border-top: 3px solid var(--blue);
+        a.dropdown-button:hover,
+        .dropdown.open .dropdown-button {
             background: white;
         }
 
-        .admin-panel h2 { margin-top: 0; font-size: 1.4rem; }
-        .admin-note { color: var(--muted); font-size: 0.9rem; }
-        .editor-label { display: block; margin: 18px 0 8px; font-weight: 700; }
-        textarea {
-            width: 100%;
-            min-height: 180px;
-            padding: 12px;
-            resize: vertical;
-            border: 1px solid #b8c2ca;
-            border-radius: 4px;
-            color: var(--ink);
-            font: inherit;
+        .dropdown {
+            position: relative;
         }
 
-        input[type="file"] { max-width: 100%; margin: 8px 0 16px; }
-        .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
-        .button {
-            min-height: 42px;
-            padding: 9px 16px;
-            border: 0;
-            border-radius: 4px;
-            color: white;
-            background: var(--orange);
-            font: inherit;
-            font-weight: 700;
-            cursor: pointer;
+        .dropdown-button .icon {
+            transition: transform 0.25s var(--ease);
         }
 
-        .button.secondary { color: var(--ink); background: #e7edf1; }
-        .button:disabled { opacity: 0.6; cursor: wait; }
-        .status { min-height: 1.5em; margin: 12px 0 0; color: #147341; }
-        .status.error { color: #b42318; }
-        .image-admin-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 16px 0; }
-        .image-admin-item { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #e7edf1; }
-        .image-admin-item img { width: 100%; height: 100%; object-fit: cover; }
-        .remove-image {
+        .dropdown.open .dropdown-button .icon {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
             position: absolute;
-            top: 7px;
-            right: 7px;
-            width: 30px;
-            height: 30px;
-            border: 0;
-            border-radius: 50%;
-            color: white;
-            background: #b42318;
-            font-size: 1.1rem;
-            cursor: pointer;
+            top: calc(100% + 12px);
+            left: 0;
+            z-index: 1000;
+            width: 330px;
+            padding: 0.6rem;
+            background: white;
+            border-radius: 26px;
+            box-shadow: 0 30px 60px -20px rgba(20, 32, 43, 0.45);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px) scale(0.98);
+            transform-origin: top;
+            transition: opacity 0.18s, transform 0.3s var(--ease), visibility 0.18s;
         }
 
-        footer { padding: 22px 20px; color: #dce3e8; background: #20252b; text-align: center; font-size: 0.9rem; }
+        .dropdown-menu.mega-menu {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 230px;
+            gap: 0.6rem;
+            left: -140px;
+            width: 720px;
+        }
 
-        @media (max-width: 600px) {
-            .header-inner { width: calc(100% - 28px); min-height: 68px; }
-            .brand { font-size: 0.95rem; }
-            .brand img { width: 36px; height: 36px; }
-            .header-links { gap: 12px; font-size: 0.9rem; }
-            .about-banner { padding: 40px 18px; }
-            .content { width: calc(100% - 36px); padding: 48px 0 64px; }
-            .admin-panel { padding: 18px; }
+        .dropdown-menu.align-right {
+            right: 0;
+            left: auto;
+        }
+
+        /* Keeps the menu open while the pointer crosses the gap. */
+        .dropdown-menu::before {
+            content: '';
+            position: absolute;
+            inset: -14px 0 auto;
+            height: 14px;
+        }
+
+        .dropdown.open .dropdown-menu {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-content: start;
+            gap: 0.2rem;
+        }
+
+        .menu-link {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.65rem;
+            border-radius: 18px;
+            color: var(--ink);
+            line-height: 1.3;
+            text-decoration: none;
+            transition: background 0.2s;
+        }
+
+        .menu-link:hover,
+        .menu-link.active {
+            background: var(--soft);
+        }
+
+        .menu-link-icon {
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--blue);
+            font-size: 1.3rem;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .menu-link:hover .menu-link-icon,
+        .menu-link.active .menu-link-icon {
+            background: var(--ink);
+            color: var(--blue);
+        }
+
+        .menu-link strong {
+            display: block;
+            font-weight: 600;
+        }
+
+        .menu-link small {
+            display: block;
+            color: var(--muted);
+            font-size: 0.88rem;
+            overflow-wrap: anywhere;
+        }
+
+        .menu-feature {
+            display: flex;
+            flex-direction: column;
+            padding: 0.6rem 0.6rem 1rem;
+            border-radius: 20px;
+            background: var(--blue);
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+        .menu-feature img {
+            flex: 1;
+            width: 100%;
+            min-height: 130px;
+            margin-bottom: 0.8rem;
+            border-radius: 14px;
+            object-fit: cover;
+        }
+
+        .menu-feature strong {
+            padding: 0 0.4rem;
+            font-family: var(--display);
+            font-size: 1.15rem;
+            line-height: 1.2;
+        }
+
+        .menu-feature span,
+        .menu-footer {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 600;
+        }
+
+        .menu-feature span {
+            padding: 0.3rem 0.4rem 0;
+        }
+
+        .menu-footer {
+            justify-content: center;
+            margin-top: 0.4rem;
+            padding: 0.8rem;
+            border-radius: 18px;
+            background: var(--ink);
+            color: white;
+            text-decoration: none;
+        }
+
+        .menu-feature .icon,
+        .menu-footer .icon {
+            transition: transform 0.25s var(--ease);
+        }
+
+        .menu-feature:hover .icon,
+        .menu-footer:hover .icon {
+            transform: translateX(4px);
+        }
+
+        .auth-user {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .login-form {
+            position: absolute;
+            top: calc(100% + 14px);
+            right: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            width: 270px;
+            padding: 1.1rem;
+            background: white;
+            border-radius: 22px;
+            box-shadow: 0 18px 40px -18px rgba(20, 32, 43, 0.35);
+        }
+
+        .login-form input {
+            padding: 0.7rem 0.9rem;
+            border: 1px solid #b9c5cf;
+            border-radius: 12px;
+            color: var(--ink);
+            font-size: 1rem;
+        }
+
+        .enquire-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            border: none;
+            border-radius: 999px;
+            font-weight: 600;
+            line-height: 1.4;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform 0.25s var(--ease), box-shadow 0.25s, background 0.2s;
+        }
+
+        .enquire-btn {
+            padding: 0.7rem 1.25rem;
+            background: var(--ink);
+            color: white;
+            font-size: 0.95rem;
+        }
+
+        .enquire-btn.compact {
+            padding: 0.55rem 1.15rem;
+        }
+
+        .enquire-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(20, 32, 43, 0.6);
+        }
+
+        .enquire-btn:active {
+            transform: scale(0.97);
+        }
+
+        .enquire-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .category-form-message { font-size: 0.95rem; }
+        .category-form-message.error { color: #dc2626; }
+        .logo-brand { color: var(--ink); text-decoration: none; }
+        .auth-controls { position: relative; display: flex; align-items: center; gap: 0.5rem; }
+
+        @media (max-width: 1100px) {
+            .dropdown:has(.mega-menu) { position: static; }
+
+            .dropdown-menu.mega-menu {
+                --menu-width: min(720px, calc(100vw - 2rem));
+                left: calc(50% - var(--menu-width) / 2);
+                width: var(--menu-width);
+            }
+        }
+
+        /* Opening: words on the left, photo running to the edge on the right */
+        .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); min-height: min(620px, 78vh); background: var(--blue); }
+        .intro-copy { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 4rem 3rem 4.5rem max(2rem, calc((200vw / 2 - 1240px) / 2)); }
+        .intro-copy p { margin-bottom: 1rem; font-size: 1.05rem; font-weight: 600; }
+        .intro h1 { font-size: clamp(2.7rem, 5.4vw, 5rem); line-height: 0.98; letter-spacing: -0.04em; overflow-wrap: break-word; }
+        .intro-actions { display: flex; flex-wrap: wrap; gap: 0.8rem; margin-top: 2.2rem; }
+        .intro > img { display: block; width: 100%; height: 100%; min-height: 0; border-radius: 48px 0 0 0; object-fit: cover; }
+
+        /* Facts */
+        .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; padding: 3.2rem var(--side); background: var(--ink); color: white; list-style: none; }
+        .facts strong { display: block; color: var(--blue); font-family: var(--display); font-size: clamp(2.6rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -0.04em; }
+        .facts span { display: block; margin-top: 0.5rem; color: var(--on-dark); }
+
+        /* Who we are */
+        .story { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 2rem 4rem; padding: 7rem var(--side); }
+        .story h2 { align-self: start; position: sticky; top: 110px; }
+        .description { max-width: 62ch; font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.6; white-space: pre-line; }
+        .load-error { margin-top: 1rem; color: #a3221a; }
+
+        /* What we do */
+        .work { padding: 6rem var(--side); background: var(--soft); }
+        .work-list { margin-top: 2.5rem; list-style: none; border-top: 2px solid var(--ink); }
+        .work-list a { display: flex; align-items: center; gap: 1.4rem; padding: 1.3rem 0.5rem; border-bottom: 1px solid #c3ced8; color: var(--ink); font-family: var(--display); font-size: clamp(1.4rem, 3.2vw, 2.5rem); font-weight: 600; line-height: 1.15; letter-spacing: -0.03em; text-decoration: none; transition: background 0.25s, padding 0.35s var(--ease); }
+        .work-list a > :nth-child(2) { flex: 1; }
+        .work-list a:hover { padding-inline: 1.4rem; background: var(--blue); }
+
+        /* Photos */
+        .gallery-section { padding: 6rem var(--side); }
+        .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 1rem; margin-top: 2.2rem; }
+        .gallery figure { overflow: hidden; aspect-ratio: 4 / 3; border-radius: 24px; background: var(--soft); }
+        .gallery img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+        /* Contact and footer */
+        .talk { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2rem 4rem; align-items: center; padding: 5rem var(--side); background: var(--blue); }
+        .talk h2 { max-width: 16ch; font-size: clamp(2.3rem, 5vw, 4.2rem); line-height: 1; letter-spacing: -0.04em; }
+        .talk-links { display: grid; gap: 0.7rem; min-width: 300px; }
+        .talk-links a { display: flex; align-items: center; gap: 0.9rem; padding: 1rem 1.3rem; border-radius: 20px; background: white; color: var(--ink); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; transition: transform 0.3s var(--ease); }
+        .talk-links a:hover { transform: translateX(6px); }
+        .talk-links .icon { font-size: 1.35rem; }
+        footer { padding: 2.5rem var(--side); background: var(--ink); color: var(--on-dark); }
+
+        /* Admin: matches the editor on the home page */
+        .admin-bar { position: fixed; z-index: 1400; bottom: 1.2rem; left: 50%; display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem; border: 2px solid white; border-radius: 999px; background: var(--ink); white-space: nowrap; box-shadow: 0 20px 50px -12px rgba(20, 32, 43, 0.6); transform: translateX(-50%); }
+        .admin-bar a { padding: 0.8rem 1.2rem; border-radius: 999px; color: white; font-weight: 600; text-decoration: none; }
+        .admin-bar a:hover { background: rgba(255, 255, 255, 0.14); }
+        .admin-bar .button { padding: 0.8rem 1.3rem; }
+
+        .editor { position: fixed; z-index: 1500; inset: 0 0 0 auto; display: flex; flex-direction: column; width: min(440px, 100vw); background: white; box-shadow: -20px 0 60px -20px rgba(20, 32, 43, 0.4); animation: editorIn 0.35s var(--ease); }
+        @keyframes editorIn { from { transform: translateX(100%); } }
+        .editor-header { position: relative; padding: 1.2rem 1.4rem 1.1rem; background: var(--blue); }
+        .editor-header h2 { padding-right: 3rem; font-size: 1.7rem; line-height: 1.15; outline: none; }
+        .editor-header p { margin-top: 0.4rem; line-height: 1.45; }
+        .editor-back { display: inline-flex; align-items: center; gap: 0.3rem; margin: 0 0 0.6rem -0.4rem; padding: 0.35rem 0.8rem 0.35rem 0.4rem; border: none; border-radius: 999px; background: none; font-weight: 600; cursor: pointer; }
+        .editor-back:hover { background: rgba(255, 255, 255, 0.5); }
+        .editor-back .icon { transform: rotate(180deg); }
+        .editor-close { position: absolute; top: 1rem; right: 1rem; display: grid; place-items: center; width: 42px; height: 42px; border: none; border-radius: 50%; background: white; font-size: 1.3rem; cursor: pointer; }
+        .editor-close:hover { background: var(--ink); color: white; }
+        .editor-message { padding: 0.8rem 1.4rem; background: #dcf5e6; color: #14532d; font-weight: 600; line-height: 1.4; }
+        .editor-message.error { background: #fde4e1; color: #8f1d14; }
+        .editor-body { flex: 1; padding: 1.1rem 1.4rem 2rem; overflow-y: auto; overscroll-behavior: contain; }
+        .editor-view { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+        .editor-fields { display: grid; gap: 1rem; }
+        .editor-fields label { display: grid; gap: 0.4rem; font-weight: 600; }
+        .editor textarea { width: 100%; padding: 0.7rem 0.85rem; border: 1px solid #94a5b3; border-radius: 12px; font-weight: 400; line-height: 1.45; resize: vertical; }
+        .editor textarea:focus { outline: 3px solid var(--blue); outline-offset: 0; border-color: var(--ink); }
+        .editor h3 { font-size: 1.2rem; letter-spacing: -0.02em; }
+        .editor-hint { color: var(--muted); font-size: 0.9rem; line-height: 1.4; }
+        .editor-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1.4rem; border-top: 1px solid var(--line); color: var(--muted); font-weight: 500; }
+        .editor-footer .button { padding: 0.8rem 1.4rem; }
+        .editor-row { display: flex; align-items: center; gap: 0.9rem; width: 100%; padding: 0.7rem 0.5rem; border: none; border-bottom: 1px solid var(--line); background: none; color: var(--ink); line-height: 1.35; text-align: left; text-decoration: none; cursor: pointer; }
+        .editor-row:hover { background: var(--soft); }
+        .editor-row > :nth-child(2) { flex: 1; }
+        .editor-row strong { display: block; font-weight: 600; }
+        .editor-row small { display: block; color: var(--muted); font-size: 0.9rem; }
+        .editor-row-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 14px; background: var(--blue); font-size: 1.35rem; }
+        .editor-home { background: var(--ink); color: white; border-radius: 16px; margin-bottom: 0.6rem; padding-inline: 0.9rem; }
+        .editor-home:hover { background: #24384a; }
+        .editor-home small { color: var(--on-dark); }
+        .editor-fields .editor-upload { position: relative; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.85rem 1rem; border: 2px dashed #94a5b3; border-radius: 16px; cursor: pointer; }
+        .editor-upload:hover { border-color: var(--ink); }
+        .editor-upload:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; }
+        .editor-upload input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .editor-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem; }
+        .editor-photos > div { display: grid; gap: 0.4rem; justify-items: start; }
+        .editor-photos img { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; background: var(--soft); object-fit: cover; }
+        .editor-delete { padding: 0.5rem 0.9rem; border: 1px solid #e3aaa4; border-radius: 999px; background: white; color: #a3221a; font-size: 0.92rem; font-weight: 600; cursor: pointer; }
+
+        @media (min-width: 1100px) {
+            body.editor-open { padding-right: 440px; }
+            .editor-open .intro { grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.7fr); }
+            .editor-open .intro-copy { padding-left: 2rem; }
+            .editor-open .intro h1 { font-size: 3.6rem; }
+        }
+
+        /* The menu takes its own row when it no longer fits beside the logo. */
+        @media (max-width: 900px) {
+            nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
+            nav ul { order: 3; width: 100%; margin-left: -1rem; }
+        }
+
+        @media (max-width: 1040px) {
+            .is-admin nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
+            .is-admin nav ul { order: 3; width: 100%; margin-left: -1rem; }
+        }
+
+        @media (min-width: 1100px) and (max-width: 1480px) {
+            .editor-open nav { flex-wrap: wrap; gap: 0.5rem 1rem; }
+            .editor-open nav ul { order: 3; width: 100%; margin-left: -1rem; }
+        }
+
+        @media (max-width: 860px) {
+            .intro { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+            .intro-copy { padding: 3.2rem 1.2rem 2.8rem; }
+            .intro > img { height: 300px; border-radius: 32px 32px 0 0; }
+            .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .story, .talk { grid-template-columns: minmax(0, 1fr); }
+            .story h2 { position: static; }
+            .talk-links { min-width: 0; }
+        }
+
+        @media (max-width: 760px) {
+            :root { --side: 1.2rem; }
+            nav { flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0 1rem; }
+            nav ul { order: 3; width: 100%; margin-left: -0.6rem; }
+            nav ul { gap: 0; }
+            .dropdown-button { gap: 0.25rem; font-size: clamp(0.88rem, 4.2vw, 1rem); padding: 0.45rem clamp(0.3rem, 2.1vw, 0.8rem); }
+
+            /* Menus span the screen below the header on phones. */
+            .dropdown { position: static; }
+
+            .dropdown-menu,
+            .dropdown-menu.mega-menu,
+            .dropdown-menu.align-right {
+                top: calc(100% + 6px);
+                right: 0.6rem;
+                left: 0.6rem;
+                width: auto;
+                max-height: calc(100dvh - 140px);
+                overflow-y: auto;
+            }
+
+            .dropdown-menu.mega-menu { grid-template-columns: minmax(0, 1fr); }
+            .menu-feature { padding: 1rem 0.6rem; }
+            .menu-feature img { display: none; }
+
+            .logo { font-size: 1.1rem; }
+            .logo-icon { width: 36px; height: 36px; }
+            .auth-user { display: none; }
+            .story { padding-block: 4rem; }
+            .work { padding-block: 4rem; }
+            .gallery-section { padding-block: 4rem; }
+            .talk { padding-block: 3.5rem; }
+            .is-admin footer { padding-bottom: 6rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
 <body>
     <header class="site-header">
-        <div class="header-inner">
-            <a class="brand" href="index.html">
-                <img src="./logo.png" alt="">
-                <span>OneSource Solutions</span>
+        <nav aria-label="Main navigation">
+            <a class="logo-brand" href="index.html">
+                <span class="logo-icon"><img src="./logo.png" alt="" style="width: 100%; height: 100%; object-fit: contain;"></span>
+                <span class="logo">OneSource Solutions</span>
             </a>
-            <nav class="header-links" aria-label="Main navigation">
-                <a href="index.html">Home</a>
-                <a href="index.html#solutions">Solutions</a>
-                <a href="index.html#contact">Contact</a>
-            </nav>
-        </div>
+            <ul id="nav-menus"></ul>
+            <div class="auth-controls" id="auth-controls"></div>
+        </nav>
     </header>
 
     <main>
-        <section class="about-banner">
-            <div class="about-banner-inner">
-                <span>About OneSource</span>
+        <section class="intro">
+            <div class="intro-copy">
+                <p>About OneSource</p>
                 <h1 id="about-heading"></h1>
+                <div class="intro-actions">
+                    <a class="button" href="index.html#solutions">See our solutions <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                    <a class="button white" href="#talk">Talk to us</a>
+                </div>
+            </div>
+            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1400&q=80" alt="Server racks with neatly routed cables and status lights">
+        </section>
+
+        <ul class="facts">
+            <li><strong>24/7</strong><span>Support</span></li>
+            <li><strong>98%</strong><span>Client retention</span></li>
+            <li><strong>10+</strong><span>Industries served</span></li>
+            <li><strong>KRA</strong><span>Licensed supplier</span></li>
+        </ul>
+
+        <section class="story">
+            <h2>Practical ICT solutions, built around your business</h2>
+            <div>
+                <p class="description" id="about-description"></p>
+                <p class="load-error" id="about-load-error" role="status" hidden></p>
             </div>
         </section>
 
-        <section class="content">
-            <span class="eyebrow">Who we are</span>
-            <h2>Practical ICT solutions, built around your business</h2>
-            <p class="description" id="about-description"></p>
-            <p class="status error" id="about-load-error" role="status" hidden></p>
-            <section class="uploaded-gallery-section" id="uploaded-gallery-section" aria-label="About photos" hidden>
-                <h3>About photos</h3>
-                <div class="uploaded-gallery" id="uploaded-gallery"></div>
-            </section>
-            <div id="editor-root"></div>
+        <section class="work" id="work" hidden>
+            <h2>What we do</h2>
+            <ul class="work-list" id="work-list"></ul>
+        </section>
+
+        <section class="gallery-section" id="gallery-section" hidden>
+            <h2>Our work in pictures</h2>
+            <div class="gallery" id="gallery"></div>
+        </section>
+
+        <section class="talk" id="talk">
+            <h2>Tell us what your business needs</h2>
+            <div class="talk-links" id="talk-links">
+                <a href="index.html#contact">See all contact details</a>
+            </div>
         </section>
     </main>
 
-    <footer>OneSource Solutions Limited · ICT Solutions for Business Growth</footer>
+    <footer>&copy; 2026 OneSource Solutions Limited. ICT Solutions for Business Growth. <a href="privacy.html" style="color: inherit;">Privacy notice</a></footer>
+
+    <div class="admin-bar" id="admin-bar" hidden>
+        <button type="button" class="button" id="open-editor">Edit this page</button>
+        <a href="index.html#customize">All settings</a>
+    </div>
+
+    <aside class="editor" id="editor" aria-labelledby="editor-title" hidden>
+        <div class="editor-header">
+            <button type="button" class="editor-back" id="editor-back"></button>
+            <button type="button" class="editor-close" id="editor-close" aria-label="Close editor"></button>
+            <h2 id="editor-title" tabindex="-1"></h2>
+            <p id="editor-help"></p>
+        </div>
+        <p class="editor-message" id="editor-message" role="status" hidden></p>
+
+        <form class="editor-view" id="about-form">
+            <div class="editor-body">
+                <div class="editor-fields">
+                    <label>Large title<textarea id="heading-input" rows="2" maxlength="250" required></textarea></label>
+                    <label>About text<textarea id="description-input" rows="10" maxlength="5000" required></textarea></label>
+                    <h3>Photos</h3>
+                    <div class="editor-photos" id="editor-photos"></div>
+                    <label class="editor-upload"><span id="upload-label">Add photos</span><input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif" multiple></label>
+                    <p class="editor-hint">Photos are added and deleted straight away. Only use photos you own or may use.</p>
+                </div>
+            </div>
+            <div class="editor-footer">
+                <span id="save-state">No changes to save</span>
+                <button type="submit" class="button" id="save-button" disabled>Save page</button>
+            </div>
+        </form>
+
+        <div class="editor-view" id="settings-menu" hidden><div class="editor-body" id="settings-list"></div></div>
+    </aside>
 
     <script>
         (() => {
@@ -189,208 +665,460 @@
             const isLocalPreview = window.location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
             const API_BASE = window.ONESOURCE_API_BASE || (isLocalPreview ? 'http://localhost:5055/api' : 'https://onesource-api.onrender.com/api');
             const API_ROOT = API_BASE.replace(/\/api$/, '');
-            const headingElement = document.getElementById('about-heading');
-            const descriptionElement = document.getElementById('about-description');
-            const uploadedGallerySection = document.getElementById('uploaded-gallery-section');
-            const uploadedGallery = document.getElementById('uploaded-gallery');
-            const editorRoot = document.getElementById('editor-root');
-            let content = { heading: defaultHeading, description: defaultDescription, images: [] };
-            let pendingFiles = [];
+            const byId = (id) => document.getElementById(id);
 
-            function isAdmin() {
-                return localStorage.getItem('authRole') === 'Admin' && !!localStorage.getItem('authToken');
+            // Icon paths match ICON_PATHS in index.html.
+            const ICONS = {
+                home: 'M4 11l8-7 8 7v9h-6v-6h-4v6H4v-9Z',
+                image: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3 16l5-5 5 5 3-3 5 5M16 9h.01',
+                'text-size': 'M3 7V5h12v2M9 5v14M7 19h4M14 13v-2h7v2M17.5 11v8M16 19h3',
+                box: 'M12 3 4 7v10l8 4 8-4V7l-8-4ZM4 7l8 4 8-4M12 11v10',
+                grid: 'M4 4h6v6H4V4ZM14 4h6v6h-6V4ZM4 14h6v6H4v-6ZM14 14h6v6h-6v-6Z',
+                tag: 'M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9ZM7.5 7.5h.01',
+                building: 'M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17M15 9h3a1 1 0 0 1 1 1v11M3 21h18M9 7h2M9 11h2M9 15h2',
+                phone: 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z',
+                whatsapp: 'M4 20l1.3-3.9A8.5 8.5 0 1 1 8.3 19L4 20ZM8.5 12h.01M12 12h.01M15.5 12h.01',
+                email: 'M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM3.5 7l8.5 6 8.5-6',
+                user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c.5-4 3.5-6 8-6s7.5 2 8 6',
+                camera: 'M3 8l13-4 2 6-13 4-2-6ZM18 6.5l3 .5-1 4-2.5-1M8 13v4a2 2 0 0 1-2 2H3M3 16v5',
+                terminal: 'M7 3h10a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM9 6h6v4H9V6ZM9.5 14h.01M12 14h.01M14.5 14h.01M9.5 17h.01M12 17h.01M14.5 17h.01',
+                receipt: 'M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9 8h6M9 12h6',
+                register: 'M5 11h14l2 5v4a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-4l2-5ZM8 11V4h8v7M3 16h18M11 7h2',
+                server: 'M4 4h16v7H4V4ZM4 13h16v7H4v-7ZM8 7.5h.01M8 16.5h.01M12 7.5h5M12 16.5h5',
+                shield: 'M12 3 4 6v6c0 4.5 3.2 7.8 8 9 4.8-1.2 8-4.5 8-9V6l-8-3ZM8.5 12l2.5 2.5 4.5-5',
+                chevronDown: 'm6 9 6 6 6-6',
+                address: 'M12 21c4.5-4.5 7-7.8 7-11a7 7 0 1 0-14 0c0 3.2 2.5 6.5 7 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
+                arrow: 'M5 12h14M13 6l6 6-6 6',
+                chevron: 'm9 5 7 7-7 7',
+                close: 'M6 6l12 12M18 6 6 18'
+            };
+
+            function icon(name) {
+                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('class', 'icon');
+                svg.setAttribute('aria-hidden', 'true');
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', ICONS[name]);
+                svg.append(path);
+                return svg;
             }
 
-            function imageSource(imageUrl) {
-                return /^https?:\/\//i.test(imageUrl) ? imageUrl : `${API_ROOT}${imageUrl}`;
+            function element(tag, props = {}, ...children) {
+                const node = Object.assign(document.createElement(tag), props);
+                node.append(...children);
+                return node;
             }
 
-            function applyContent(data) {
-                content = {
-                    heading: data.heading || defaultHeading,
-                    description: data.description || defaultDescription,
-                    images: Array.isArray(data.images) ? data.images.map(image => ({
-                        aboutImageId: image.aboutImageId,
-                        src: imageSource(image.imageUrl),
-                        alt: 'About OneSource image'
-                    })) : []
-                };
+            function categoryIcon(text) {
+                const value = text.toLowerCase();
+                if (/security|cctv|camera/.test(value)) return 'camera';
+                if (/\bpos\b|point of sale/.test(value)) return 'terminal';
+                if (/etims|software/.test(value)) return 'receipt';
+                if (/tims|fiscal|register/.test(value)) return 'register';
+                if (/\bit\b|infrastructure|network|server/.test(value)) return 'server';
+                return 'box';
             }
+
+            const isAdmin = () => localStorage.getItem('authRole') === 'Admin' && !!localStorage.getItem('authToken');
+            const imageSource = (url) => (/^https?:\/\//i.test(url) ? url : `${API_ROOT}${url}`);
 
             async function apiRequest(path, options = {}) {
                 const token = localStorage.getItem('authToken');
                 const headers = { ...options.headers };
                 if (token) headers.Authorization = `Bearer ${token}`;
                 const response = await fetch(`${API_BASE}${path}`, { ...options, headers });
-                if (!response.ok) {
-                    const message = await response.text();
-                    throw new Error(message || `Request failed (${response.status})`);
-                }
+                if (response.status === 401 || response.status === 403)
+                    throw new Error('Your login has ended. Press Logout at the top of the page, then log in again.');
+                if (!response.ok) throw new Error(await response.text() || `Request failed (${response.status})`);
                 return response;
             }
 
+            // ---------- Menu: same as the home page ----------
+            const contactHref = {
+                phone: (value) => `tel:${value}`,
+                whatsapp: (value) => `https://wa.me/${value.replace(/[^0-9]/g, '')}`,
+                email: (value) => `mailto:${value}`,
+                address: (value) => `https://maps.google.com/?q=${encodeURIComponent(value)}`
+            };
+            const categoryHref = (category) => `index.html#solutions-${category.cateId}`;
+
+            function menuLink(iconName, title, detail, props) {
+                const text = element('span', {}, element('strong', { textContent: title }));
+                if (detail) text.append(element('small', { textContent: detail }));
+                return element('a', { className: 'menu-link', ...props }, element('span', { className: 'menu-link-icon' }, icon(iconName)), text);
+            }
+
+            // Opens on hover with a mouse, and on tap, Enter or Space otherwise.
+            function navMenu(label, className, ...children) {
+                const button = element('button', { type: 'button', className: 'dropdown-button' }, `${label} `, icon('chevronDown'));
+                const menu = element('div', { className: `dropdown-menu ${className}` }, ...children);
+                const root = element('div', { className: 'dropdown' }, button, menu);
+                const setOpen = (open) => {
+                    root.classList.toggle('open', open);
+                    button.setAttribute('aria-expanded', open);
+                };
+                setOpen(false);
+                root.addEventListener('pointerenter', (event) => { if (event.pointerType === 'mouse') setOpen(true); });
+                root.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') setOpen(false); });
+                root.addEventListener('focusout', (event) => {
+                    if (event.relatedTarget && !root.contains(event.relatedTarget)) setOpen(false);
+                });
+                button.addEventListener('click', (event) => setOpen(event.pointerType === 'mouse' || !root.classList.contains('open')));
+                menu.addEventListener('click', (event) => { if (event.target.closest('a')) setOpen(false); });
+                document.addEventListener('pointerdown', (event) => { if (!root.contains(event.target)) setOpen(false); });
+                document.addEventListener('keydown', (event) => {
+                    if (event.key !== 'Escape' || !root.classList.contains('open')) return;
+                    if (root.contains(document.activeElement)) button.focus();
+                    setOpen(false);
+                });
+                return element('li', {}, root);
+            }
+
+            const solutionLinks = element('div', { className: 'menu-grid' }, menuLink('grid', 'All Solutions', '', { href: 'index.html#solutions' }));
+            const contactFooter = element('a', { href: 'index.html#contact', className: 'menu-footer' }, 'All contact details ', icon('arrow'));
+
+            function renderMenus() {
+                const feature = element('a', { href: 'index.html#contact', className: 'menu-feature' },
+                    element('img', { src: 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=560&q=75', alt: '' }),
+                    element('strong', { textContent: 'Not sure what you need?' }),
+                    element('span', {}, 'Talk to our team ', icon('arrow')));
+                const thisPage = menuLink('building', 'About OneSource', 'Who we are and how we work', { href: 'about.html', className: 'menu-link active' });
+                thisPage.setAttribute('aria-current', 'page');
+                byId('nav-menus').append(
+                    element('li', {}, element('a', { href: 'index.html', className: 'dropdown-button', textContent: 'Home' })),
+                    navMenu('Solutions', 'mega-menu', solutionLinks, feature),
+                    navMenu('About', '',
+                        thisPage,
+                        menuLink('shield', 'Why choose us', 'What you get with every project', { href: 'index.html#why' }),
+                        menuLink('tag', 'Current offers', 'Deals running right now', { href: 'index.html#offers' }),
+                        menuLink('user', 'Our clients', 'Companies that trust us', { href: 'index.html#clients' })),
+                    navMenu('Contact', 'align-right', contactFooter)
+                );
+            }
+
+            function renderAuth() {
+                const button = element('button', { type: 'button', className: 'enquire-btn compact' });
+                if (localStorage.getItem('authToken')) {
+                    const role = localStorage.getItem('authRole');
+                    button.textContent = 'Logout';
+                    button.addEventListener('click', logout);
+                    byId('auth-controls').append(
+                        element('span', { className: 'auth-user' }, icon('user'), ` ${localStorage.getItem('authUsername') || ''} ${role ? `(${role})` : ''}`),
+                        button);
+                    return;
+                }
+
+                const username = element('input', { type: 'text', placeholder: 'Username', autocomplete: 'username', required: true });
+                const password = element('input', { type: 'password', placeholder: 'Password', autocomplete: 'current-password', required: true });
+                const submit = element('button', { type: 'submit', className: 'enquire-btn', textContent: 'Login' });
+                const message = element('p', { className: 'category-form-message error', hidden: true });
+                message.setAttribute('role', 'status');
+                const form = element('form', { className: 'login-form', hidden: true }, username, password, submit, message);
+                button.textContent = 'Login';
+                button.addEventListener('click', () => { form.hidden = !form.hidden; message.hidden = true; });
+                form.addEventListener('submit', async (event) => {
+                    event.preventDefault();
+                    submit.disabled = true;
+                    submit.textContent = 'Logging in...';
+                    message.hidden = true;
+                    try {
+                        const response = await fetch(`${API_BASE}/Auth/login`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ username: username.value.trim(), password: password.value })
+                        });
+                        if (!response.ok) throw new Error(response.status === 401 ? 'Invalid username or password.' : `Request failed (${response.status})`);
+                        const result = await response.json();
+                        localStorage.setItem('authToken', result.token);
+                        localStorage.setItem('authUsername', result.username);
+                        localStorage.setItem('authRole', result.role);
+                        // Start the page again as this user, with the editor open for an admin.
+                        window.history.replaceState(null, '', result.role === 'Admin' ? '#edit' : window.location.pathname);
+                        window.location.reload();
+                    } catch (error) {
+                        message.textContent = error.message;
+                        message.hidden = false;
+                        submit.disabled = false;
+                        submit.textContent = 'Login';
+                    }
+                });
+                byId('auth-controls').append(button, form);
+            }
+
+            function logout() {
+                if (!closeEditor()) return;
+                ['authToken', 'authUsername', 'authRole'].forEach((key) => localStorage.removeItem(key));
+                window.history.replaceState(null, '', window.location.pathname);
+                window.location.reload();
+            }
+
+            // ---------- Page content ----------
+            let content = { heading: defaultHeading, description: defaultDescription, images: [] };
+
+            function applyContent(data) {
+                content = {
+                    heading: data.heading || defaultHeading,
+                    description: data.description || defaultDescription,
+                    images: Array.isArray(data.images) ? data.images : []
+                };
+            }
+
+            function renderText(heading = content.heading, description = content.description) {
+                byId('about-heading').textContent = heading;
+                byId('about-description').textContent = description;
+            }
+
+            function renderGallery() {
+                const gallery = byId('gallery');
+                const updateVisibility = () => { byId('gallery-section').hidden = gallery.children.length === 0; };
+                gallery.replaceChildren(...content.images.map((image) => {
+                    const figure = element('figure');
+                    const photo = element('img', { alt: 'OneSource Solutions at work' });
+                    // A photo whose file is missing is left out, not shown as a broken image.
+                    photo.addEventListener('error', () => { figure.remove(); updateVisibility(); });
+                    photo.src = imageSource(image.imageUrl);
+                    figure.append(photo);
+                    return figure;
+                }));
+                updateVisibility();
+            }
+
             async function loadContent() {
-                const loadError = document.getElementById('about-load-error');
                 try {
-                    const response = await apiRequest('/About');
-                    applyContent(await response.json());
-                    loadError.hidden = true;
+                    applyContent(await (await apiRequest('/About')).json());
                 } catch (error) {
-                    loadError.textContent = 'About content could not be loaded from the server. Please try again later.';
-                    loadError.hidden = false;
+                    byId('about-load-error').textContent = 'The latest version of this page could not be loaded. Please try again later.';
+                    byId('about-load-error').hidden = false;
                     console.error('Could not load About content.', error);
                 }
-                renderDescription();
-                renderUploadedGallery();
-                renderEditor();
+                renderText();
+                renderGallery();
+                fillEditor();
             }
 
-            function renderUploadedGallery() {
-                uploadedGallery.replaceChildren();
-                uploadedGallerySection.hidden = content.images.length === 0;
-                content.images.forEach(image => {
-                    const figure = document.createElement('figure');
-                    const preview = document.createElement('img');
-                    preview.src = image.src;
-                    preview.alt = image.alt || 'About OneSource image';
-                    figure.append(preview);
-                    uploadedGallery.append(figure);
-                });
-            }
-
-            function showStatus(message, isError = false) {
-                const status = document.getElementById('about-status');
-                if (!status) return;
-                status.textContent = message;
-                status.classList.toggle('error', isError);
-            }
-
-            function renderDescription() {
-                headingElement.textContent = content.heading || defaultHeading;
-                descriptionElement.textContent = content.description || defaultDescription;
-            }
-
-            function renderEditor() {
-                editorRoot.replaceChildren();
-                if (!isAdmin()) return;
-
-                const panel = document.createElement('section');
-                panel.className = 'admin-panel';
-                panel.innerHTML = `
-                    <h2>Edit About page</h2>
-                    <p class="admin-note">Description and image changes are published to the About page for all visitors.</p>
-                    <label class="editor-label" for="about-heading-editor">About heading</label>
-                    <input id="about-heading-editor" type="text" maxlength="250">
-                    <label class="editor-label" for="about-editor">About description</label>
-                    <textarea id="about-editor" maxlength="5000"></textarea>
-                    <label class="editor-label" for="about-images">Upload images</label>
-                    <input id="about-images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-                    <div class="image-admin-list" aria-label="Current About images"></div>
-                    <div class="actions">
-                        <button type="button" class="button" id="save-description">Save heading and description</button>
-                        <button type="button" class="button" id="upload-about-images" disabled>Upload selected images</button>
-                        <button type="button" class="button secondary" id="cancel-about">Discard text edits</button>
-                    </div>
-                    <p class="status" id="about-status" role="status"></p>
-                `;
-                editorRoot.append(panel);
-                panel.querySelector('#about-heading-editor').value = content.heading || defaultHeading;
-                panel.querySelector('#about-editor').value = content.description || defaultDescription;
-                panel.querySelector('#about-images').addEventListener('change', event => {
-                    pendingFiles = Array.from(event.target.files || []);
-                    panel.querySelector('#upload-about-images').disabled = pendingFiles.length === 0;
-                    showStatus(`${pendingFiles.length} image(s) selected.`);
-                });
-                panel.querySelector('#save-description').addEventListener('click', saveDescription);
-                panel.querySelector('#upload-about-images').addEventListener('click', uploadImages);
-                panel.querySelector('#cancel-about').addEventListener('click', () => {
-                    panel.querySelector('#about-editor').value = content.description || defaultDescription;
-                    pendingFiles = [];
-                    panel.querySelector('#about-images').value = '';
-                    panel.querySelector('#upload-about-images').disabled = true;
-                    showStatus('Unsaved text edits discarded.');
-                });
-                renderImageManager(panel);
-            }
-
-            function renderImageManager(panel) {
-                const list = panel.querySelector('.image-admin-list');
-                list.replaceChildren();
-                content.images.forEach((image, index) => {
-                    const item = document.createElement('div');
-                    item.className = 'image-admin-item';
-                    const preview = document.createElement('img');
-                    preview.src = image.src;
-                    preview.alt = image.alt || 'About image';
-                    const remove = document.createElement('button');
-                    remove.type = 'button';
-                    remove.className = 'remove-image';
-                    remove.textContent = '×';
-                    remove.setAttribute('aria-label', `Remove image ${index + 1}`);
-                    remove.addEventListener('click', () => deleteImage(image.aboutImageId));
-                    item.append(preview, remove);
-                    list.append(item);
-                });
-            }
-
-            async function saveDescription() {
-                if (!isAdmin()) return;
-                const saveButton = document.getElementById('save-description');
-                saveButton.disabled = true;
-                showStatus('Saving About content...');
+            async function loadCategories() {
                 try {
-                    const heading = document.getElementById('about-heading-editor').value.trim();
-                    const description = document.getElementById('about-editor').value.trim();
+                    const categories = await (await fetch(`${API_BASE}/ProductCategories`)).json();
+                    const named = categories.filter((category) => category.description);
+                    byId('work-list').replaceChildren(...named.map((category) => element('li', {},
+                        element('a', { href: categoryHref(category) },
+                            icon(categoryIcon(`${category.catName} ${category.description}`)),
+                            element('span', { textContent: category.description }),
+                            icon('arrow')))));
+                    byId('work').hidden = named.length === 0;
+                    solutionLinks.append(...categories.filter((category) => category.catName).map((category) =>
+                        menuLink(categoryIcon(`${category.catName} ${category.description || ''}`), category.description || category.catName, '', { href: categoryHref(category) })));
+                } catch (error) {
+                    console.error('Could not load the list of solutions.', error);
+                }
+            }
+
+            async function loadContact() {
+                try {
+                    const { details = [] } = await (await fetch(`${API_BASE}/Contact`)).json();
+                    const listed = details.filter((detail) => contactHref[detail.type] && detail.value);
+                    contactFooter.before(...listed.map((detail) => menuLink(detail.type, detail.label, detail.value, {
+                        href: contactHref[detail.type](detail.value),
+                        ...(detail.type === 'address' ? { target: '_blank', rel: 'noreferrer' } : {})
+                    })));
+                    const reachable = listed.filter((detail) => detail.type !== 'address');
+                    if (reachable.length === 0) return;
+                    byId('talk-links').replaceChildren(...reachable.map((detail) =>
+                        element('a', { href: contactHref[detail.type](detail.value) }, icon(detail.type), element('span', { textContent: detail.value }))));
+                } catch (error) {
+                    console.error('Could not load contact details.', error);
+                }
+            }
+
+            // ---------- Editor ----------
+            const headingInput = byId('heading-input');
+            const descriptionInput = byId('description-input');
+            const hasUnsavedChanges = () => isAdmin() && contentReady
+                && (headingInput.value !== content.heading || descriptionInput.value !== content.description);
+            let contentReady = false;
+            let busy = false;
+
+            function showMessage(text, isError = false) {
+                byId('editor-message').textContent = text || '';
+                byId('editor-message').hidden = !text;
+                byId('editor-message').classList.toggle('error', isError);
+            }
+
+            function updateSaveState() {
+                const unsaved = hasUnsavedChanges();
+                byId('save-state').textContent = unsaved ? 'Not saved yet' : 'No changes to save';
+                byId('save-button').disabled = busy || !unsaved;
+                byId('save-button').textContent = busy ? 'Saving...' : 'Save page';
+            }
+
+            function fillPhotos() {
+                byId('editor-photos').replaceChildren(...content.images.map((image, index) => {
+                    const remove = element('button', { type: 'button', className: 'editor-delete', textContent: 'Delete' });
+                    remove.setAttribute('aria-label', `Delete photo ${index + 1}`);
+                    remove.addEventListener('click', () => deletePhoto(image.aboutImageId));
+                    return element('div', {}, element('img', { src: imageSource(image.imageUrl), alt: `Photo ${index + 1}` }), remove);
+                }));
+            }
+
+            function fillEditor() {
+                headingInput.value = content.heading;
+                descriptionInput.value = content.description;
+                // Browsers may tidy line breaks in a text box, so compare against what it really holds.
+                content.heading = headingInput.value;
+                content.description = descriptionInput.value;
+                contentReady = true;
+                fillPhotos();
+                updateSaveState();
+            }
+
+            function showView(view) {
+                const isMenu = view === 'menu';
+                byId('about-form').hidden = isMenu;
+                byId('settings-menu').hidden = !isMenu;
+                byId('editor-title').textContent = isMenu ? 'Customize your website' : 'About page';
+                byId('editor-help').textContent = isMenu ? 'Choose what you want to change.' : 'The page shows your words as you type. Visitors see them once you press Save.';
+                byId('editor-back').hidden = isMenu;
+                byId('editor-title').focus({ preventScroll: true });
+            }
+
+            function toggleEditor(open) {
+                byId('editor').hidden = !open;
+                byId('admin-bar').hidden = open || !isAdmin();
+                document.body.classList.toggle('editor-open', open);
+                if (open) showView('about');
+            }
+
+            function closeEditor() {
+                if (hasUnsavedChanges()) {
+                    if (!window.confirm('You have changes that are not saved yet.\n\nPress OK to close without saving, or Cancel to go back and save them.')) return false;
+                    headingInput.value = content.heading;
+                    descriptionInput.value = content.description;
+                    renderText();
+                    updateSaveState();
+                }
+                showMessage('');
+                toggleEditor(false);
+                return true;
+            }
+
+            function previewText() {
+                renderText(headingInput.value, descriptionInput.value);
+                showMessage('');
+                updateSaveState();
+            }
+
+            async function savePage(event) {
+                event.preventDefault();
+                busy = true;
+                showMessage('');
+                updateSaveState();
+                try {
                     const response = await apiRequest('/About', {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ heading, description })
+                        body: JSON.stringify({ heading: headingInput.value.trim(), description: descriptionInput.value.trim() })
                     });
-                    applyContent(await response.json());
-                    renderDescription();
-                    renderEditor();
-                    showStatus('About content saved.');
+                    const images = content.images;
+                    applyContent({ images, ...await response.json() });
+                    renderText();
+                    fillEditor();
+                    showMessage('Saved. Your About page is live.');
                 } catch (error) {
-                    showStatus(error.message || 'Could not save the description.', true);
-                    saveButton.disabled = false;
+                    showMessage(`Could not save: ${error.message}`, true);
+                } finally {
+                    busy = false;
+                    updateSaveState();
                 }
             }
 
-            async function uploadImages() {
-                if (!isAdmin() || pendingFiles.length === 0) return;
-                const uploadButton = document.getElementById('upload-about-images');
-                uploadButton.disabled = true;
-                showStatus('Uploading images...');
+            // Photo changes save at once, and leave any unsaved text in the form alone.
+            async function refreshPhotos(images) {
+                content.images = images;
+                renderGallery();
+                fillPhotos();
+            }
+
+            async function addPhotos(event) {
+                const files = Array.from(event.target.files || []);
+                event.target.value = '';
+                if (files.length === 0) return;
+                byId('upload-label').textContent = 'Adding photos...';
+                showMessage('');
                 try {
                     const formData = new FormData();
-                    pendingFiles.forEach(file => formData.append('files', file));
-                    const response = await apiRequest('/About/images', { method: 'POST', body: formData });
-                    applyContent(await response.json());
-                    pendingFiles = [];
-                    renderUploadedGallery();
-                    renderEditor();
-                    showStatus('Images uploaded.');
+                    files.forEach((file) => formData.append('files', file));
+                    const result = await (await apiRequest('/About/images', { method: 'POST', body: formData })).json();
+                    refreshPhotos(result.images || []);
+                    showMessage('Photos added.');
                 } catch (error) {
-                    showStatus(error.message || 'Could not upload the selected images.', true);
-                    uploadButton.disabled = false;
+                    showMessage(`Could not add photos: ${error.message}`, true);
+                } finally {
+                    byId('upload-label').textContent = 'Add photos';
                 }
             }
 
-            async function deleteImage(imageId) {
-                if (!isAdmin() || !window.confirm('Remove this image from the About page?')) return;
-                showStatus('Removing image...');
+            async function deletePhoto(imageId) {
+                if (!window.confirm('Delete this photo? This cannot be undone.')) return;
+                showMessage('');
                 try {
                     await apiRequest(`/About/images/${imageId}`, { method: 'DELETE' });
-                    await loadContent();
-                    showStatus('Image removed.');
+                    refreshPhotos(content.images.filter((image) => image.aboutImageId !== imageId));
+                    showMessage('Photo deleted.');
                 } catch (error) {
-                    showStatus(error.message || 'Could not remove the image.', true);
+                    showMessage(`Could not delete the photo: ${error.message}`, true);
                 }
             }
 
-            renderDescription();
-            renderEditor();
+            function setUpEditor() {
+                if (!isAdmin()) return;
+                document.body.classList.add('is-admin');
+                byId('editor-back').append(icon('chevron'), 'All settings');
+                byId('editor-close').append(icon('close'));
+
+                const row = (tag, props, iconName, title, detail) => {
+                    const label = element('span', {}, element('strong', { textContent: title }), element('small', { textContent: detail }));
+                    return element(tag, { className: 'editor-row', ...props }, element('span', { className: 'editor-row-icon' }, icon(iconName)), label, icon('chevron'));
+                };
+                const setting = (panel, ...rest) => row('a', { href: `index.html#customize-${panel}` }, ...rest);
+                const homeLink = element('a', { href: 'index.html', className: 'editor-row editor-home' }, icon('home'),
+                    element('span', {}, element('strong', { textContent: 'Go to the home page' })), icon('arrow'));
+                const aboutRow = row('button', { type: 'button' }, 'user', 'About page', 'You are editing this page now');
+                aboutRow.addEventListener('click', () => showView('about'));
+                byId('settings-list').append(
+                    homeLink,
+                    setting('slides', 'image', 'Slideshow', 'Big photos at the top of the page'),
+                    setting('home', 'text-size', 'Main heading', 'Large title and text below the photos'),
+                    setting('products', 'box', 'Products', 'Add, change or remove products and photos'),
+                    setting('categories', 'grid', 'Product groups', 'eTIMS, Security and other groups'),
+                    setting('offers', 'tag', 'Offers', 'Deals in the Current Offers section'),
+                    setting('clients', 'building', 'Client logos', 'Companies that trust you'),
+                    setting('contact', 'phone', 'Contact details', 'Phone, WhatsApp, email, address, links'),
+                    aboutRow
+                );
+
+                byId('editor-back').addEventListener('click', () => showView('menu'));
+                byId('editor-close').addEventListener('click', closeEditor);
+                byId('open-editor').addEventListener('click', () => toggleEditor(true));
+                byId('about-form').addEventListener('submit', savePage);
+                byId('photo-input').addEventListener('change', addPhotos);
+                headingInput.addEventListener('input', previewText);
+                descriptionInput.addEventListener('input', previewText);
+                window.addEventListener('beforeunload', (event) => {
+                    if (!hasUnsavedChanges()) return;
+                    event.preventDefault();
+                    event.returnValue = '';
+                });
+                toggleEditor(window.location.hash === '#edit');
+            }
+
+            renderMenus();
+            renderAuth();
+            renderText();
+            setUpEditor();
             loadContent();
+            loadCategories();
+            loadContact();
         })();
     </script>
 </body>

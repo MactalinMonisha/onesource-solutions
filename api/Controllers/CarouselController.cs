@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OneSource.Api.Data;
 using OneSource.Api.DTOs;
 using OneSource.Api.Models;
+using OneSource.Api.Services;
 
 namespace OneSource.Api.Controllers;
 
@@ -12,14 +13,6 @@ namespace OneSource.Api.Controllers;
 public class CarouselController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
 {
     private const long MaxImageSize = 10_000_000;
-
-    private static readonly IReadOnlyDictionary<string, string> AllowedImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp",
-        ["image/gif"] = ".gif"
-    };
 
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<CarouselSlideDto>>> Get()
@@ -48,10 +41,8 @@ public class CarouselController(AppDbContext db, IWebHostEnvironment env) : Cont
             return BadRequest("Select an image to upload.");
         if (image.Length > MaxImageSize)
             return BadRequest("Carousel images must be 10 MB or smaller.");
-        if (!AllowedImageTypes.TryGetValue(image.ContentType, out var extension))
-            return BadRequest("Carousel images must be JPEG, PNG, WebP, or GIF files.");
-        if (!await HasValidImageSignatureAsync(image, extension))
-            return BadRequest("The selected file contents do not match a supported image format.");
+        if (await ImageFiles.GetSafeExtensionAsync(image) is not { } extension)
+            return BadRequest("Carousel images must be valid JPEG, PNG, WebP, or GIF files.");
 
         var webRootPath = string.IsNullOrEmpty(env.WebRootPath)
             ? Path.Combine(AppContext.BaseDirectory, "wwwroot")
@@ -120,24 +111,4 @@ public class CarouselController(AppDbContext db, IWebHostEnvironment env) : Cont
         value.StartsWith("/carousel-images/", StringComparison.Ordinal)
         && Guid.TryParseExact(Path.GetFileNameWithoutExtension(value), "D", out _)
         && Path.GetExtension(value) is ".jpg" or ".png" or ".webp" or ".gif";
-
-    private static async Task<bool> HasValidImageSignatureAsync(IFormFile image, string extension)
-    {
-        var header = new byte[12];
-        await using var stream = image.OpenReadStream();
-        var bytesRead = await stream.ReadAsync(header);
-
-        return extension switch
-        {
-            ".jpg" => bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
-            ".png" => bytesRead >= 8
-                && header.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
-            ".webp" => bytesRead >= 12
-                && header.AsSpan(0, 4).SequenceEqual("RIFF"u8)
-                && header.AsSpan(8, 4).SequenceEqual("WEBP"u8),
-            ".gif" => bytesRead >= 6
-                && (header.AsSpan(0, 6).SequenceEqual("GIF87a"u8) || header.AsSpan(0, 6).SequenceEqual("GIF89a"u8)),
-            _ => false
-        };
-    }
 }

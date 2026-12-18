@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
+using System.Threading.RateLimiting;
 using OneSource.Api.Data;
 using OneSource.Api.Services;
 
@@ -30,6 +32,15 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>() ?? new JwtOptions();
+// Anyone who knows the signing key can forge an admin login, so never run live with the key from the repository.
+if (!builder.Environment.IsDevelopment())
+{
+    var committedKey = new ConfigurationBuilder()
+        .AddJsonFile(Path.Combine(builder.Environment.ContentRootPath, "appsettings.json"), optional: true)
+        .Build()["Jwt:Key"];
+    if (Encoding.UTF8.GetByteCount(jwtOptions.Key) < 32 || jwtOptions.Key == committedKey)
+        throw new InvalidOperationException("Set Jwt__Key to a private random value of at least 32 characters.");
+}
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton<JwtTokenService>();
 
@@ -64,6 +75,22 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy =>
         policy.WithOrigins(allowedOrigins).AllowAnyMethod().AllowAnyHeader()));
 
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    // The hosting proxy's address is not fixed. Only the last hop it adds is trusted.
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("login", context => RateLimitPartition.GetFixedWindowLimiter(
+        context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(5) }));
+});
+
 var app = builder.Build();
 
 // Run migrations and seed data on startup
@@ -71,13 +98,33 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
-    await DataSeeder.SeedAsync(db);
+    await DataSeeder.SeedAsync(db, app.Configuration["ADMIN_PASSWORD"], app.Environment.IsDevelopment(), app.Logger);
 }
 
-app.UseSwagger();
-app.UseSwaggerUI();
+app.UseForwardedHeaders();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+else
+{
+    app.UseHsts();
+}
+
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers.XContentTypeOptions = "nosniff";
+    headers.XFrameOptions = "DENY";
+    headers["Referrer-Policy"] = "no-referrer";
+    headers.ContentSecurityPolicy = "default-src 'none'; frame-ancestors 'none'";
+    await next();
+});
 
 app.UseCors();
+app.UseRateLimiter();
 app.UseHttpsRedirection();
 app.UseStaticFiles(); // serves wwwroot, including /product-images
 app.UseAuthentication();

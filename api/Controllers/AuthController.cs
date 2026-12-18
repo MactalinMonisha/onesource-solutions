@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using OneSource.Api.Data;
 using OneSource.Api.DTOs;
@@ -16,6 +17,7 @@ public class AuthController(AppDbContext db, JwtTokenService tokenService) : Con
     private static readonly PasswordHasher<User> Hasher = new();
 
     [HttpPost("login")]
+    [EnableRateLimiting("login")]
     public async Task<ActionResult<LoginResultDto>> Login(LoginDto dto)
     {
         var user = await db.Users.FirstOrDefaultAsync(u => u.Username == dto.Username);

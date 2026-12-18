@@ -23,7 +23,8 @@ Full-stack sales/catalog site for OneSource Solutions Limited (ICT company - TIM
    ```
    On first run, the app auto-applies EF Core migrations and seeds:
    - Product categories & sample products
-   - A default admin user: **username `admin`, password `Admin@123`** — change this password immediately after first login.
+   - An admin user named `admin`. Local development uses the password `Admin@123` unless `ADMIN_PASSWORD` is set. On a live server you must set `ADMIN_PASSWORD` (12 characters or more); on restart it also replaces the old default password if an account still uses it.
+4. Outside Development the API refuses to start with the `Jwt:Key` from `appsettings.json`. Set `Jwt__Key` to a private random value.
 
 ### Key endpoints
 
@@ -48,7 +49,25 @@ Full-stack sales/catalog site for OneSource Solutions Limited (ICT company - TIM
 
 You can serve it via GitHub Pages, or simply open it directly in a browser.
 
+## Editing the website (admin)
+
+Log in with an Admin account and the **Customize your website** panel opens. It covers the slideshow, main heading, products, product groups, offers, client logos, contact details and the About page. Text previews on the page while typing and goes live on Save. **View as visitor** hides the editing tools.
+
 ## Deployment notes
 
 - The frontend (`web/`) can be hosted for free via GitHub Pages.
 - The backend (`api/`) needs a host that can run a .NET app with a PostgreSQL database (e.g. Render, Railway, Azure App Service). Update the frontend's `API_BASE` and the backend's `AllowedOrigins`/connection string accordingly once deployed.
+
+## Image credits
+
+The built-in photos are used under the [Unsplash License](https://unsplash.com/license), which allows free commercial use without permission or attribution. Licences were checked on 2026-12-18.
+
+| Used in | Photo | Photographer |
+|---|---|---|
+| Carousel slide 1 | [Network patch panel](https://unsplash.com/photos/40XgDxBfYXM) | Jordan Harrison |
+| Carousel slide 2 | [Circuit diagram](https://unsplash.com/photos/EUsVwEOsblE) | Adi Goldstein |
+| Carousel slide 3 | [Analytics dashboard](https://unsplash.com/photos/JKUTrJ4vK00) | Luke Chesser |
+| About page | [Server racks](https://unsplash.com/photos/M5tzZtFCOfs) | Taylor Vick |
+| Solutions menu card | [Laptop with charts](https://unsplash.com/photos/hpjSkU2UYSU) | Carlos Muza |
+
+Images uploaded through the admin screens are not covered by this list. Only upload images you own or have a licence to use.

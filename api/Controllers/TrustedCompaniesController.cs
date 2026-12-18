@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OneSource.Api.Data;
 using OneSource.Api.DTOs;
 using OneSource.Api.Models;
+using OneSource.Api.Services;
 
 namespace OneSource.Api.Controllers;
 
@@ -12,14 +13,6 @@ namespace OneSource.Api.Controllers;
 public class TrustedCompaniesController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
 {
     private const long MaxLogoSize = 10_000_000;
-
-    private static readonly IReadOnlyDictionary<string, string> AllowedLogoTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp",
-        ["image/gif"] = ".gif"
-    };
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<TrustedCompanyDto>>> GetAll()
@@ -55,7 +48,8 @@ public class TrustedCompaniesController(AppDbContext db, IWebHostEnvironment env
     public async Task<ActionResult<TrustedCompanyDto>> CreateWithLogo([FromForm] string companyName, [FromForm] IFormFile? logo)
     {
         if (string.IsNullOrWhiteSpace(companyName)) return BadRequest("Company name is required.");
-        if (!TryGetLogoExtension(logo, out var extension, out var error)) return BadRequest(error);
+        var (extension, error) = await CheckLogoAsync(logo);
+        if (extension is null) return BadRequest(error);
 
         var company = new TrustedCompany { CompanyName = companyName.Trim() };
         db.TrustedCompanies.Add(company);
@@ -74,7 +68,8 @@ public class TrustedCompaniesController(AppDbContext db, IWebHostEnvironment env
     {
         var company = await db.TrustedCompanies.FindAsync(id);
         if (company is null || !company.IsActive) return NotFound();
-        if (!TryGetLogoExtension(logo, out var extension, out var error)) return BadRequest(error);
+        var (extension, error) = await CheckLogoAsync(logo);
+        if (extension is null) return BadRequest(error);
 
         company.LogoUrl = await SaveLogoAsync(logo!, company.TrustedCompanyId, extension);
         await db.SaveChangesAsync();
@@ -107,28 +102,13 @@ public class TrustedCompaniesController(AppDbContext db, IWebHostEnvironment env
         return NoContent();
     }
 
-    private static bool TryGetLogoExtension(IFormFile? file, out string extension, out string error)
+    private static async Task<(string? Extension, string? Error)> CheckLogoAsync(IFormFile? file)
     {
-        extension = string.Empty;
-        error = string.Empty;
+        if (file is null || file.Length == 0) return (null, "A logo image is required.");
+        if (file.Length > MaxLogoSize) return (null, "Logo images must be 10 MB or smaller.");
 
-        if (file is null || file.Length == 0)
-        {
-            error = "A logo image is required.";
-            return false;
-        }
-        if (file.Length > MaxLogoSize)
-        {
-            error = "Logo images must be 10 MB or smaller.";
-            return false;
-        }
-        if (!AllowedLogoTypes.TryGetValue(file.ContentType, out extension!))
-        {
-            error = "Logo must be a JPEG, PNG, WebP, or GIF image.";
-            return false;
-        }
-
-        return true;
+        var extension = await ImageFiles.GetSafeExtensionAsync(file);
+        return extension is null ? (null, "Logo must be a valid JPEG, PNG, WebP, or GIF image.") : (extension, null);
     }
 
     private async Task<string> SaveLogoAsync(IFormFile file, int companyId, string extension)

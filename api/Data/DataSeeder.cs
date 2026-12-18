@@ -7,9 +7,9 @@ namespace OneSource.Api.Data;
 
 public static class DataSeeder
 {
-    public static async Task SeedAsync(AppDbContext db)
+    public static async Task SeedAsync(AppDbContext db, string? adminPassword, bool isDevelopment, ILogger logger)
     {
-        await SeedAdminUserAsync(db);
+        await SeedAdminUserAsync(db, adminPassword, isDevelopment, logger);
         await SeedContactAsync(db);
         await SeedAboutContentAsync(db);
         await SeedHomeContentAsync(db);
@@ -70,8 +70,8 @@ public static class DataSeeder
         db.CarouselSlides.AddRange(
             new CarouselSlide
             {
-                ImageUrl = "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=2000&q=85",
-                AltText = "Rows of server racks in a modern data center",
+                ImageUrl = "https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=2000&q=85",
+                AltText = "Blue ethernet cable plugged into a numbered network patch panel",
                 Label = "Reliable infrastructure",
                 Description = "Dependable technology and infrastructure to keep your business connected.",
                 Title = "Technology built for business",
@@ -79,8 +79,8 @@ public static class DataSeeder
             },
             new CarouselSlide
             {
-                ImageUrl = "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=2000&q=85",
-                AltText = "Close-up of modern computer components and circuit board",
+                ImageUrl = "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=2000&q=85",
+                AltText = "Glowing teal electronic circuit diagram",
                 Label = "Hardware and systems",
                 Description = "Business-ready hardware and systems selected to support your day-to-day work.",
                 Title = "The right tools for every workday",
@@ -88,8 +88,8 @@ public static class DataSeeder
             },
             new CarouselSlide
             {
-                ImageUrl = "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=2000&q=85",
-                AltText = "Bright, connected modern office workspace",
+                ImageUrl = "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=85",
+                AltText = "Performance analytics dashboard on a laptop screen",
                 Label = "Support that stays with you",
                 Description = "Practical guidance and ongoing support from setup through everyday use.",
                 Title = "A practical partner for your next step",
@@ -99,9 +99,44 @@ public static class DataSeeder
         await db.SaveChangesAsync();
     }
 
-    private static async Task SeedAdminUserAsync(AppDbContext db)
+    // This password was published in the repository, so it must never protect a live site.
+    private const string PublishedDefaultPassword = "Admin@123";
+
+    private static async Task SeedAdminUserAsync(AppDbContext db, string? adminPassword, bool isDevelopment, ILogger logger)
     {
-        if (await db.Users.AnyAsync()) return;
+        if (string.IsNullOrWhiteSpace(adminPassword)) adminPassword = null;
+        if (!isDevelopment && adminPassword is not null && (adminPassword.Length < 12 || adminPassword == PublishedDefaultPassword))
+            throw new InvalidOperationException("ADMIN_PASSWORD must be at least 12 characters and must not be the old default.");
+
+        var hasher = new PasswordHasher<User>();
+
+        if (await db.Users.AnyAsync())
+        {
+            if (isDevelopment) return;
+
+            var usersWithDefault = (await db.Users.ToListAsync())
+                .Where(u => hasher.VerifyHashedPassword(u, u.PasswordHash, PublishedDefaultPassword) != PasswordVerificationResult.Failed)
+                .ToList();
+            if (usersWithDefault.Count == 0) return;
+
+            if (adminPassword is null)
+            {
+                logger.LogCritical("An account still uses the published default password. Set ADMIN_PASSWORD and restart to replace it.");
+                return;
+            }
+
+            foreach (var user in usersWithDefault)
+                user.PasswordHash = hasher.HashPassword(user, adminPassword);
+            await db.SaveChangesAsync();
+            logger.LogWarning("Replaced the published default password on {Count} account(s).", usersWithDefault.Count);
+            return;
+        }
+
+        if (adminPassword is null && !isDevelopment)
+        {
+            logger.LogCritical("No admin account was created. Set ADMIN_PASSWORD and restart.");
+            return;
+        }
 
         var admin = new User
         {
@@ -109,9 +144,7 @@ public static class DataSeeder
             MailId = "admin@onesourcesolutions.co.ke",
             Role = "Admin",
         };
-
-        var hasher = new PasswordHasher<User>();
-        admin.PasswordHash = hasher.HashPassword(admin, "Admin@123");
+        admin.PasswordHash = hasher.HashPassword(admin, adminPassword ?? PublishedDefaultPassword);
 
         db.Users.Add(admin);
         await db.SaveChangesAsync();

@@ -195,6 +195,15 @@ public class ProductsController(AppDbContext db, IWebHostEnvironment env) : Cont
 
         if (files is null || files.Count == 0) return BadRequest("No files were uploaded.");
 
+        // Check every file before saving any of them.
+        var images = new List<(IFormFile File, string Extension)>();
+        foreach (var file in files.Where(f => f.Length > 0))
+        {
+            if (await ImageFiles.GetSafeExtensionAsync(file) is not { } extension)
+                return BadRequest($"{file.FileName} must be a valid JPEG, PNG, WebP, or GIF image.");
+            images.Add((file, extension));
+        }
+
         var categoryFolder = SanitizeForPath(product.Category?.CatName ?? "uncategorized");
         var productFolder = SanitizeForPath($"{product.ProductId}_{product.ProductName}");
 
@@ -207,11 +216,8 @@ public class ProductsController(AppDbContext db, IWebHostEnvironment env) : Cont
 
         var newImages = new List<ProductImage>();
 
-        foreach (var file in files)
+        foreach (var (file, extension) in images)
         {
-            if (file.Length == 0) continue;
-
-            var extension = Path.GetExtension(file.FileName);
             var fileName = $"{Guid.NewGuid()}{extension}";
             var filePath = Path.Combine(targetDirectory, fileName);
 

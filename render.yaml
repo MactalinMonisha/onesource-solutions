@@ -14,12 +14,14 @@ services:
           property: connectionString
       - key: Jwt__Key
         generateValue: true
+      - key: ADMIN_PASSWORD
+        sync: false # enter it in the Render dashboard; never commit it
       - key: Jwt__Issuer
         value: OneSourceApi
       - key: Jwt__Audience
         value: OneSourceClient
       - key: ALLOWED_ORIGINS
-        value: "null,https://mactalinmonisha.github.io"
+        value: "https://mactalinmonisha.github.io"
 
 databases:
   - name: onesource-db

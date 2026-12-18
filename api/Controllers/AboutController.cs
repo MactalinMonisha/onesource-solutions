@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using OneSource.Api.Data;
 using OneSource.Api.DTOs;
 using OneSource.Api.Models;
+using OneSource.Api.Services;
 
 namespace OneSource.Api.Controllers;
 
@@ -15,14 +16,6 @@ public class AboutController(AppDbContext db, IWebHostEnvironment env) : Control
     private const long MaxImageSize = 10_000_000;
     private const string DefaultHeading = "Technology that helps businesses move forward";
     private const string DefaultDescription = "OneSource Solutions Limited is a Nairobi-based ICT partner helping businesses work smarter through dependable technology. We bring together business hardware, tax-compliant systems, software, networking, and security solutions, with practical guidance from selection through implementation and ongoing support.\n\nOur team works with organizations across retail, hospitality, healthcare, and other sectors to match the right technology to the way each business operates.";
-
-    private static readonly IReadOnlyDictionary<string, string> AllowedImageTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["image/jpeg"] = ".jpg",
-        ["image/png"] = ".png",
-        ["image/webp"] = ".webp",
-        ["image/gif"] = ".gif"
-    };
 
     [HttpGet]
     public async Task<ActionResult<AboutPageDto>> Get()
@@ -56,14 +49,16 @@ public class AboutController(AppDbContext db, IWebHostEnvironment env) : Control
         if (files.Count > 10)
             return BadRequest("You can upload up to 10 images at a time.");
 
+        var extensions = new List<string>();
         foreach (var file in files)
         {
             if (file.Length == 0)
                 return BadRequest($"{file.FileName} is empty.");
             if (file.Length > MaxImageSize)
                 return BadRequest($"{file.FileName} exceeds the 10 MB limit.");
-            if (!AllowedImageTypes.ContainsKey(file.ContentType))
-                return BadRequest($"{file.FileName} must be a JPEG, PNG, WebP, or GIF image.");
+            if (await ImageFiles.GetSafeExtensionAsync(file) is not { } extension)
+                return BadRequest($"{file.FileName} must be a valid JPEG, PNG, WebP, or GIF image.");
+            extensions.Add(extension);
         }
 
         var about = await GetOrCreateAboutAsync();
@@ -73,9 +68,8 @@ public class AboutController(AppDbContext db, IWebHostEnvironment env) : Control
         var targetDirectory = Path.Combine(webRootPath, "about-images");
         Directory.CreateDirectory(targetDirectory);
 
-        foreach (var file in files)
+        foreach (var (file, extension) in files.Zip(extensions))
         {
-            var extension = AllowedImageTypes[file.ContentType];
             var fileName = $"{Guid.NewGuid()}{extension}";
             var filePath = Path.Combine(targetDirectory, fileName);
 
