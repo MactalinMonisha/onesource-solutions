@@ -2993,7 +2993,8 @@
                         throw new Error('You must be logged in as Admin to upload images.');
                     }
                     if (!response.ok) {
-                        throw new Error(`Request failed (${response.status})`);
+                        const isMessage = (response.headers.get('Content-Type') || '').startsWith('text/plain');
+                        throw new Error((isMessage && await response.text()) || `Request failed (${response.status})`);
                     }
 
                     const updatedProduct = await response.json();

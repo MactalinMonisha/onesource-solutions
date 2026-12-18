@@ -56,6 +56,7 @@ Log in with an Admin account and the **Customize your website** panel opens. It 
 ## Deployment notes
 
 - The frontend (`web/`) can be hosted for free via GitHub Pages.
+- Product photos: create a free [Cloudinary](https://cloudinary.com) account, copy the API environment variable (`cloudinary://key:secret@cloud-name`) from its dashboard, and set it as `CLOUDINARY_URL` on the server. Photos are then kept when the server restarts. Without it, a live server refuses product photo uploads; local development saves to `api/wwwroot/product-images`. About, carousel and client logo uploads still use the server's own disk.
 - The backend (`api/`) needs a host that can run a .NET app with a PostgreSQL database (e.g. Render, Railway, Azure App Service). Update the frontend's `API_BASE` and the backend's `AllowedOrigins`/connection string accordingly once deployed.
 
 ## Image credits

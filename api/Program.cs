@@ -44,6 +44,10 @@ if (!builder.Environment.IsDevelopment())
 builder.Services.AddSingleton(jwtOptions);
 builder.Services.AddSingleton<JwtTokenService>();
 
+// Stop here if the setting is mistyped, so the mistake shows at deploy time and not on the first upload.
+CloudinaryAccount.Parse(builder.Configuration[ProductImageStorage.SettingName]);
+builder.Services.AddHttpClient<ProductImageStorage>(client => client.Timeout = TimeSpan.FromSeconds(60));
+
 builder.Services.AddAuthentication(options =>
 {
     options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;

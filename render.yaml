@@ -16,6 +16,8 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false # enter it in the Render dashboard; never commit it
+      - key: CLOUDINARY_URL
+        sync: false # product photo storage; copy it from the Cloudinary dashboard, never commit it
       - key: Jwt__Issuer
         value: OneSourceApi
       - key: Jwt__Audience

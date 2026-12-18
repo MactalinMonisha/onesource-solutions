@@ -10,7 +10,7 @@ namespace OneSource.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class ProductsController(AppDbContext db, IWebHostEnvironment env) : ControllerBase
+public class ProductsController(AppDbContext db, ProductImageStorage storage) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<ProductDto>>> GetAll([FromQuery] int? categoryId)
@@ -184,7 +184,7 @@ public class ProductsController(AppDbContext db, IWebHostEnvironment env) : Cont
     [HttpPost("{id:int}/upload-images")]
     [Authorize(Roles = "Admin")]
     [RequestSizeLimit(50_000_000)]
-    public async Task<ActionResult<ProductWithImagesDto>> UploadImageFiles(int id, [FromForm] List<IFormFile> files)
+    public async Task<ActionResult<ProductWithImagesDto>> UploadImageFiles(int id, [FromForm] List<IFormFile> files, CancellationToken cancellationToken)
     {
         var product = await db.Products
             .Include(p => p.Category)
@@ -199,6 +199,8 @@ public class ProductsController(AppDbContext db, IWebHostEnvironment env) : Cont
         var images = new List<(IFormFile File, string Extension)>();
         foreach (var file in files.Where(f => f.Length > 0))
         {
+            if (file.Length > ProductImageStorage.MaxImageSize)
+                return BadRequest($"{file.FileName} is larger than 10 MB. Please choose a smaller photo.");
             if (await ImageFiles.GetSafeExtensionAsync(file) is not { } extension)
                 return BadRequest($"{file.FileName} must be a valid JPEG, PNG, WebP, or GIF image.");
             images.Add((file, extension));
@@ -207,27 +209,18 @@ public class ProductsController(AppDbContext db, IWebHostEnvironment env) : Cont
         var categoryFolder = SanitizeForPath(product.Category?.CatName ?? "uncategorized");
         var productFolder = SanitizeForPath($"{product.ProductId}_{product.ProductName}");
 
-        var webRootPath = string.IsNullOrEmpty(env.WebRootPath)
-            ? Path.Combine(AppContext.BaseDirectory, "wwwroot")
-            : env.WebRootPath;
-
-        var targetDirectory = Path.Combine(webRootPath, "product-images", categoryFolder, productFolder);
-        Directory.CreateDirectory(targetDirectory);
-
         var newImages = new List<ProductImage>();
-
-        foreach (var (file, extension) in images)
+        try
         {
-            var fileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(targetDirectory, fileName);
-
-            await using (var stream = new FileStream(filePath, FileMode.Create))
+            foreach (var (file, extension) in images)
             {
-                await file.CopyToAsync(stream);
+                var url = await storage.SaveAsync(file, extension, product.ProductId, $"{categoryFolder}/{productFolder}", cancellationToken);
+                newImages.Add(new ProductImage { ProductId = product.ProductId, ImageUrl = url });
             }
-
-            var relativeUrl = $"/product-images/{categoryFolder}/{productFolder}/{fileName}".Replace("\\", "/");
-            newImages.Add(new ProductImage { ProductId = product.ProductId, ImageUrl = relativeUrl });
+        }
+        catch (ImageStorageException exception)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, exception.Message);
         }
 
         db.ProductImages.AddRange(newImages);
