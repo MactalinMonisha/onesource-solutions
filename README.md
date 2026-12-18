@@ -53,6 +53,12 @@ You can serve it via GitHub Pages, or simply open it directly in a browser.
 
 Log in with an Admin account and the **Customize your website** panel opens. It covers the slideshow, main heading, products, product groups, offers, client logos, contact details and the About page. Text previews on the page while typing and goes live on Save. **View as visitor** hides the editing tools.
 
+## SEO
+
+- Titles, descriptions, share previews and canonical addresses are in the `<head>` of each page. `index.html` also holds the business details for search engines (JSON-LD).
+- `index.html` contains a plain copy of the home text, product names and contact details inside `#root`. Update it, and the JSON-LD, when those change in the admin screens.
+- When the site moves to its own domain, replace `https://mactalinmonisha.github.io/onesource-solutions/` everywhere in `web/`, and add the new domain to `ALLOWED_ORIGINS` on the API. `robots.txt` only takes effect at the root of a domain.
+
 ## Deployment notes
 
 - The frontend (`web/`) can be hosted for free via GitHub Pages.

@@ -8,7 +8,47 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <link rel="icon" type="image/png" href="./logo.png">
     <meta name="description" content="Nairobi-based ICT company supplying tax registers, eTIMS software, point of sale equipment, networking and CCTV, with installation and support.">
-    <title>OneSource Solutions - ICT Solutions for Business Growth</title>
+    <title>OneSource Solutions | ETR, eTIMS, POS and CCTV in Nairobi</title>
+    <link rel="canonical" href="https://mactalinmonisha.github.io/onesource-solutions/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="OneSource Solutions">
+    <meta property="og:locale" content="en_KE">
+    <meta property="og:url" content="https://mactalinmonisha.github.io/onesource-solutions/">
+    <meta property="og:title" content="OneSource Solutions | ETR, eTIMS, POS and CCTV in Nairobi">
+    <meta property="og:description" content="Nairobi-based ICT company supplying tax registers, eTIMS software, point of sale equipment, networking and CCTV, with installation and support.">
+    <meta property="og:image" content="https://mactalinmonisha.github.io/onesource-solutions/share.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="OneSource Solutions: tax registers, eTIMS, point of sale, networking and CCTV in Nairobi">
+    <meta name="twitter:card" content="summary_large_image">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "@id": "https://mactalinmonisha.github.io/onesource-solutions/#business",
+        "name": "OneSource Solutions Limited",
+        "alternateName": "OneSource Solutions",
+        "url": "https://mactalinmonisha.github.io/onesource-solutions/",
+        "logo": "https://mactalinmonisha.github.io/onesource-solutions/logo.png",
+        "image": "https://mactalinmonisha.github.io/onesource-solutions/share.png",
+        "description": "Nairobi-based ICT company supplying tax registers, eTIMS software, point of sale equipment, networking and CCTV.",
+        "telephone": "+254207903190",
+        "email": "info@onesourcesolutionske.com",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Office No 7E, 7th Floor, TRV Centre Building, 3rd Avenue Parklands",
+            "addressLocality": "Nairobi",
+            "addressCountry": "KE"
+        },
+        "areaServed": {
+            "@type": "Country",
+            "name": "Kenya"
+        },
+        "sameAs": [
+            "https://www.onesourcesolutionske.com"
+        ]
+    }
+    </script>
     <script src="./analytics.js"></script>
     <script crossorigin="anonymous" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
     <script crossorigin="anonymous" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1560,6 +1600,14 @@
         }
 
         /* Splash */
+        .first-view { min-height: 100vh; padding: clamp(2rem, 7vw, 6rem) max(1.5rem, calc((100% - 900px) / 2)); background: var(--brand-blue); }
+        .first-view > * + * { margin-top: 1rem; }
+        .first-view-name { font-weight: 700; }
+        .first-view h1 { font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; }
+        .first-view h2 { margin-top: 2rem; font-family: var(--font-display); }
+        .first-view ul { padding-left: 1.2rem; }
+        .first-view a { color: inherit; }
+
         .splash-screen {
             position: fixed;
             inset: 0;
@@ -1750,7 +1798,26 @@
     </style>
 </head>
 <body>
-    <div id="root"></div>
+    <div id="root">
+        <!-- Shown while the app loads, and read by search engines that do not run scripts. React replaces it.
+             Keep it in step with the home text, products and contact details set in the admin screens. -->
+        <div class="first-view">
+            <p class="first-view-name">OneSource Solutions</p>
+            <h1>Empowering You with the Latest in IT &amp; Technology</h1>
+            <p>OneSource Solutions Limited is an ICT company providing customized hardware and software solutions to enable vital business processes across varied sectors. As KRA authorized suppliers of Electronic Fiscal Devices and providers of hospitality, payroll, networking, and CCTV solutions, we're your complete technology partner in Nairobi.</p>
+            <h2>Our Solutions</h2>
+            <ul>
+                <li><strong>TIMS Devices:</strong> K10 Electronic Tax Register, Ace Control Unit</li>
+                <li><strong>eTIMS Software:</strong> Hospitality &amp; Restaurant Systems, Payroll &amp; HR Systems</li>
+                <li><strong>Point of Sale Equipment:</strong> Phoenix Cash Drawer, Phoenix BC25 Table Scanner, Phoenix BC108 Wireless Scanner, Phoenix Bluetooth Thermal Printer, Thermal Paper Rolls</li>
+                <li><strong>IT Infrastructure:</strong> Structured Cabling &amp; Networking, Server &amp; IT Infrastructure Setup, Annual Maintenance Contracts</li>
+                <li><strong>Security Systems:</strong> CCTV Systems with Remote Monitoring, PTZ &amp; Dome Cameras, Scalable DVR Systems</li>
+            </ul>
+            <h2>Get In Touch With Us</h2>
+            <p>Call <a href="tel:+254207903190">+254207903190</a>, <a href="https://wa.me/254735610610">WhatsApp +254735610610</a> or email <a href="mailto:info@onesourcesolutionske.com">info@onesourcesolutionske.com</a>. Visit Office No 7E, 7th Floor, TRV Centre Building, 3rd Avenue Parklands, Nairobi.</p>
+            <p><a href="about.html">About OneSource</a> &nbsp; <a href="privacy.html">Privacy notice</a></p>
+        </div>
+    </div>
 
     <script type="text/babel">
         const ICON_PATHS = {
@@ -3941,7 +4008,7 @@
                                             {editButton('Edit', () => openProductEditor(product))}
                                             {primaryImage ? (
                                                 <div className="product-media">
-                                                    <img src={primaryImage} alt={productName} />
+                                                    <img src={primaryImage} alt={productName} loading="lazy" />
                                                     {images.length > 1 && (
                                                         <>
                                                             <button
